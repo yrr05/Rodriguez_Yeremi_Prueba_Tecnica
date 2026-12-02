@@ -1,0 +1,41 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Project {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  priority: ProjectPriority!
+  status: ProjectStatus!
+  tenantId: ID!
+  title: String!
+  updatedAt: DateTime!
+}
+
+type ProjectPage {
+  count: Int!
+  data: [Project!]!
+}
+
+enum ProjectPriority {
+  HIGH
+  LOW
+  MEDIUM
+}
+
+enum ProjectStatus {
+  CANCELLED
+  DONE
+  IN_PROGRESS
+  PLANNED
+}
+
+type Query {
+  projects(limit: Int, priority: ProjectPriority, search: String, skip: Int, status: ProjectStatus): ProjectPage!
+}
