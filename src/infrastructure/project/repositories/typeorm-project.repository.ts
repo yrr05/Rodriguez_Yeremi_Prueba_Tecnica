@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import {
+import type {
+  Project,
   ProjectFilters,
   ProjectPage,
 } from '../../../domain/project/project.model';
-import { ProjectRepository } from '../../../domain/project/project.repository';
+import type { ProjectRepository } from '../../../domain/project/project.repository';
 import { ProjectEntity } from '../entities/project.entity';
 
 @Injectable()
@@ -15,6 +16,19 @@ export class TypeOrmProjectRepository implements ProjectRepository {
     @InjectRepository(ProjectEntity)
     private readonly projects: Repository<ProjectEntity>,
   ) {}
+
+  async create(project: Project): Promise<Project> {
+    return this.projects.save(project);
+  }
+
+  async findById(id: string, tenantId: string): Promise<Project | null> {
+    return this.projects
+      .createQueryBuilder('project')
+      .where('project.id = :id', { id })
+      .andWhere('project.tenantId = :tenantId', { tenantId })
+      .andWhere('project.deletedAt IS NULL')
+      .getOne();
+  }
 
   async findPage(
     tenantId: string,

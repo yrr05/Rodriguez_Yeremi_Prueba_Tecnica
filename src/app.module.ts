@@ -5,6 +5,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import type { ExpressContextFunctionArgument } from '@as-integrations/express5';
+import { PhaseModule } from './infrastructure/phase/phase.module';
 import { ProjectModule } from './infrastructure/project/project.module';
 
 import { AppController } from './app.controller';
@@ -43,6 +44,7 @@ import { AppService } from './app.service';
       context: ({ req, res }: ExpressContextFunctionArgument) => ({ req, res }),
     }),
     ProjectModule,
+          PhaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
