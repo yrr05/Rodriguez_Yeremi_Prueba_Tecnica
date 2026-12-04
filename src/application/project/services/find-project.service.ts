@@ -21,7 +21,7 @@ export class FindProjectService {
       );
     }
 
-    const project = await this.projectRepository.findById(id, tenantId);
+    const project = isUUID(id) ? await this.projectRepository.findDetails(id, tenantId) : null;
 
     if (!project) {
       throw new GraphQLError('Proyecto no encontrado.', {

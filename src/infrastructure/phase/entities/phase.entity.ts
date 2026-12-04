@@ -22,7 +22,7 @@ export class PhaseEntity {
   @Column({ type: 'uuid' })
   projectId: string;
 
-  @ManyToOne(() => ProjectEntity, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => ProjectEntity, { nullable: false })
   @JoinColumn({ name: 'projectId' })
   project: ProjectEntity;
 

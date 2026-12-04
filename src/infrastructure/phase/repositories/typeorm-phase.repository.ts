@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import type { Phase, PhaseFilters, PhasePage } from '../../../domain/phase/phase.model';
 import { PhaseRepository } from '../../../domain/phase/phase.repository';
@@ -21,7 +21,8 @@ export class TypeOrmPhaseRepository implements PhaseRepository {
   async findPage(tenantId: string, filters: PhaseFilters): Promise<PhasePage> {
     const query = this.repository
       .createQueryBuilder('phase')
-      .where('phase.tenantId = :tenantId', { tenantId });
+      .where('phase.tenantId = :tenantId', { tenantId })
+      .andWhere('phase.deletedAt IS NULL');
 
     if (filters.projectId) {
       query.andWhere('phase.projectId = :projectId', { projectId: filters.projectId });
@@ -42,17 +43,22 @@ export class TypeOrmPhaseRepository implements PhaseRepository {
   }
 
   async findById(id: string, tenantId: string): Promise<Phase | null> {
-    const entity = await this.repository.findOne({ where: { id, tenantId } });
+    const entity = await this.repository.findOne({ where: { id, tenantId, deletedAt: IsNull() } });
     return entity ? this.toModel(entity) : null;
   }
 
-  async update(phase: Phase): Promise<Phase> {
-    const entity = this.repository.create(phase);
-    return this.toModel(await this.repository.save(entity));
+  async update(
+    id: string,
+    tenantId: string,
+    changes: Partial<Pick<Phase, 'title' | 'order' | 'status' | 'projectId'>>,
+  ): Promise<boolean> {
+    const result = await this.repository.update({ id, tenantId, deletedAt: IsNull() }, changes);
+    return result.affected === 1;
   }
 
-  async softDelete(id: string, tenantId: string): Promise<void> {
-    await this.repository.softDelete({ id, tenantId });
+  async softDelete(id: string, tenantId: string): Promise<boolean> {
+    const result = await this.repository.softDelete({ id, tenantId, deletedAt: IsNull() });
+    return result.affected === 1;
   }
 
   private toModel(entity: PhaseEntity): Phase {

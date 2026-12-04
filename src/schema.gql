@@ -3,8 +3,8 @@
 # ------------------------------------------------------
 
 input CreatePhaseInput {
-  order: Int! = 0
-  projectId: String!
+  order: Int!
+  projectId: ID!
   status: PhaseStatus
   title: String!
 }
@@ -24,6 +24,26 @@ scalar DateTime
 type Mutation {
   createPhase(input: CreatePhaseInput!): ID!
   createProject(input: CreateProjectInput!): ID!
+  deletePhase(id: ID!): ID!
+  deleteProject(id: ID!): ID!
+  updatePhase(input: UpdatePhaseInput!): ID!
+  updateProject(input: UpdateProjectInput!): ID!
+}
+
+type Phase {
+  createdAt: DateTime!
+  id: ID!
+  order: Int!
+  projectId: ID!
+  status: PhaseStatus!
+  tenantId: ID!
+  title: String!
+  updatedAt: DateTime!
+}
+
+type PhasePage {
+  count: Int!
+  data: [Phase!]!
 }
 
 enum PhaseStatus {
@@ -36,6 +56,7 @@ type Project {
   createdAt: DateTime!
   description: String
   id: ID!
+  phases: [Phase!]!
   priority: ProjectPriority!
   status: ProjectStatus!
   tenantId: ID!
@@ -62,6 +83,24 @@ enum ProjectStatus {
 }
 
 type Query {
+  phase(id: ID!): Phase!
+  phases(limit: Int, projectId: ID, skip: Int, status: PhaseStatus): PhasePage!
   project(id: ID!): Project!
   projects(limit: Int, priority: ProjectPriority, search: String, skip: Int, status: ProjectStatus): ProjectPage!
+}
+
+input UpdatePhaseInput {
+  id: ID!
+  order: Int
+  projectId: ID
+  status: PhaseStatus
+  title: String
+}
+
+input UpdateProjectInput {
+  description: String
+  id: ID!
+  priority: ProjectPriority
+  status: ProjectStatus
+  title: String
 }

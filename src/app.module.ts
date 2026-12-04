@@ -21,7 +21,9 @@ import { AppService } from './app.service';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
+        // Configuración de la conexión a la base de datos
         type: 'postgres',
+        retryAttempts: 3,
         host: config.getOrThrow<string>('DB_HOST'),
         port: Number(config.getOrThrow<string>('DB_PORT')),
         username: config.getOrThrow<string>('DB_USERNAME'),
@@ -35,6 +37,7 @@ import { AppService } from './app.service';
       }),
     }),
 
+    // Configuración de GraphQL Apollo Server con NestJS sirve para exponer un endpoint GraphQL en la ruta /graphql
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'src/schema.gql'),

@@ -31,7 +31,7 @@ export class CreatePhaseService {
     const project = await this.projectRepository.findById(input.projectId, tenantId);
     if (!project) {
       throw new GraphQLError('No se encontró el proyecto para este tenant.', {
-        extensions: { code: 'PROJECT_NOT_FOUND' },
+        extensions: { code: 'PROJECT_NOT_AVAILABLE' },
       });
     }
 

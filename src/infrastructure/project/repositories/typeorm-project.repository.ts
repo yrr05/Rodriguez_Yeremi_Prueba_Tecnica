@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
+import { PhaseEntity } from '../../phase/entities/phase.entity';
 
 import type {
   Project,
@@ -28,6 +29,32 @@ export class TypeOrmProjectRepository implements ProjectRepository {
       .andWhere('project.tenantId = :tenantId', { tenantId })
       .andWhere('project.deletedAt IS NULL')
       .getOne();
+  }
+
+  async findDetails(id: string, tenantId: string): Promise<Project | null> {
+    return this.projects
+      .createQueryBuilder('project')
+      .leftJoinAndMapMany(
+        'project.phases',
+        PhaseEntity,
+        'phase',
+        'phase.projectId = project.id AND phase.tenantId = project.tenantId AND phase.deletedAt IS NULL',
+      )
+      .where('project.id = :id', { id })
+      .andWhere('project.tenantId = :tenantId', { tenantId })
+      .andWhere('project.deletedAt IS NULL')
+      .orderBy('phase.order', 'ASC')
+      .addOrderBy('phase.createdAt', 'ASC')
+      .getOne();
+  }
+
+  async update(
+    id: string,
+    tenantId: string,
+    changes: Partial<Pick<Project, 'title' | 'description' | 'status' | 'priority'>>,
+  ): Promise<boolean> {
+    const result = await this.projects.update({ id, tenantId, deletedAt: IsNull() }, changes);
+    return result.affected === 1;
   }
 
   async findPage(

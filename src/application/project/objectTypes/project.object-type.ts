@@ -10,6 +10,7 @@ import {
   ProjectStatus,
 } from '../../../domain/project/project.enums';
 
+import { PhaseObjectType } from '../../phase/objectTypes/phase.object-type';
 import './project.graphql-enums';
 
 @ObjectType('Project')
@@ -37,4 +38,7 @@ export class ProjectObjectType {
 
   @Field(() => GraphQLISODateTime)
   updatedAt: Date;
+
+  @Field(() => [PhaseObjectType])
+  phases?: PhaseObjectType[];
 }

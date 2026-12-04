@@ -1,7 +1,9 @@
-import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, GraphQLISODateTime, ID, Int, ObjectType } from '@nestjs/graphql';
 import { PhaseStatus } from '../../../domain/phase/phase.enums';
 
-@ObjectType()
+import './phase.graphql-enums';
+
+@ObjectType('Phase')
 export class PhaseObjectType {
   @Field(() => ID)
   id: string;
@@ -21,9 +23,9 @@ export class PhaseObjectType {
   @Field(() => PhaseStatus)
   status: PhaseStatus;
 
-  @Field()
+  @Field(() => GraphQLISODateTime)
   createdAt: Date;
 
-  @Field()
+  @Field(() => GraphQLISODateTime)
   updatedAt: Date;
 }

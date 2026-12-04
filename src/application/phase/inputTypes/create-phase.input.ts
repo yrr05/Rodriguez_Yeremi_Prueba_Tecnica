@@ -1,11 +1,11 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
+import { Field, ID, InputType, Int } from '@nestjs/graphql';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, MinLength } from 'class-validator';
 import { PhaseStatus } from '../../../domain/phase/phase.enums';
 
 @InputType()
 export class CreatePhaseInput {
-  @Field(() => String)
+  @Field(() => ID)
   @IsUUID()
   projectId: string;
 
@@ -16,10 +16,10 @@ export class CreatePhaseInput {
   @MaxLength(120)
   title: string;
 
-  @Field(() => Int, { defaultValue: 0 })
+  @Field(() => Int)
   @IsInt()
   @Min(0)
-  order = 0;
+  order: number;
 
   @Field(() => PhaseStatus, { nullable: true })
   @IsOptional()

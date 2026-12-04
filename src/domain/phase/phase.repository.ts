@@ -6,6 +6,10 @@ export interface PhaseRepository {
   create(phase: Phase): Promise<Phase>;
   findPage(tenantId: string, filters: PhaseFilters): Promise<PhasePage>;
   findById(id: string, tenantId: string): Promise<Phase | null>;
-  update(phase: Phase): Promise<Phase>;
-  softDelete(id: string, tenantId: string): Promise<void>;
+  update(
+    id: string,
+    tenantId: string,
+    changes: Partial<Pick<Phase, 'title' | 'order' | 'status' | 'projectId'>>,
+  ): Promise<boolean>;
+  softDelete(id: string, tenantId: string): Promise<boolean>;
 }

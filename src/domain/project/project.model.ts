@@ -3,6 +3,8 @@ import {
   ProjectStatus,
 } from './project.enums';
 
+import type { Phase } from '../phase/phase.model';
+
 export interface Project {
   id: string;
   tenantId: string;
@@ -12,6 +14,7 @@ export interface Project {
   priority: ProjectPriority;
   createdAt: Date;
   updatedAt: Date;
+  phases?: Phase[];
 }
 
 export interface ProjectFilters {
