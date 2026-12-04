@@ -8,9 +8,6 @@ import type { ExpressContextFunctionArgument } from '@as-integrations/express5';
 import { PhaseModule } from './infrastructure/phase/phase.module';
 import { ProjectModule } from './infrastructure/project/project.module';
 
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -47,9 +44,7 @@ import { AppService } from './app.service';
       context: ({ req, res }: ExpressContextFunctionArgument) => ({ req, res }),
     }),
     ProjectModule,
-          PhaseModule,
+    PhaseModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
